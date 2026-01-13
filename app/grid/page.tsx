@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 import { sampleData } from './sampleData';
 
 export type GridRow = {
@@ -46,6 +47,7 @@ export type GridColumn = {
 };
 
 export default function GridPage() {
+  const { toast } = useToast();
   const [showBanner, setShowBanner] = useState(true);
   const [columns, setColumns] = useState<GridColumn[]>([
     { id: 'name', name: 'Imported Data' },
@@ -92,6 +94,47 @@ export default function GridPage() {
   const [filterValue, setFilterValue] = useState('');
   const [newColumnName, setNewColumnName] = useState('');
   const [isAddingColumn, setIsAddingColumn] = useState(false);
+  const [loadedCount, setLoadedCount] = useState(sampleData.length);
+
+  const loadMoreData = () => {
+    const itemsToLoad = 10; // Load at least 10 more items
+    const newRows: GridRow[] = [];
+    
+    // Generate new rows by cycling through sampleData and creating variations
+    for (let i = 0; i < itemsToLoad; i++) {
+      const baseData = sampleData[i % sampleData.length];
+      const newId = loadedCount + i + 1;
+      
+      newRows.push({
+        id: String(newId),
+        data: {
+          name: `${baseData.name} ${Math.floor(newId / sampleData.length) > 0 ? `(${Math.floor(newId / sampleData.length)})` : ''}`.trim(),
+          lastUpdated: baseData.lastUpdated,
+          company: baseData.company,
+          companyLogoUrl: baseData.companyLogoUrl,
+          companyWebsite: baseData.companyWebsite,
+          linkedinUrl: baseData.linkedinUrl,
+          emailWaterfall: baseData.emailWaterfall,
+          emailStatus: baseData.emailStatus,
+          statusType: baseData.statusType,
+          email: baseData.email,
+          icp: baseData.icp,
+          enrichCompany: baseData.enrichCompany,
+          phoneWaterfall: baseData.phoneWaterfall,
+          linkScraper1: baseData.linkScraper1,
+          linkScraper2: baseData.linkScraper2,
+        },
+      });
+    }
+    
+    setRows((prevRows) => [...prevRows, ...newRows]);
+    setLoadedCount(loadedCount + itemsToLoad);
+    
+    toast({
+      title: 'Data Loaded',
+      description: `Successfully loaded ${itemsToLoad} more items.`,
+    });
+  };
 
   const addColumn = () => {
     if (!newColumnName.trim()) {
@@ -459,6 +502,7 @@ export default function GridPage() {
   <Button 
     variant="outline" 
     size="sm" 
+    onClick={loadMoreData}
     className="h-9 gap-2 rounded-xl bg-gray-100 border-gray-200 hover:bg-gray-200 text-slate-700 relative"
   >
     <div className="flex -space-x-2">
